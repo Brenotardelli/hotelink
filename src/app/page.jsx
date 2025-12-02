@@ -6,14 +6,18 @@ import Header from "./components/Header";
 export default function Reservations() {
   const [data, setData] = useState([]);
 
+  const fetchApi = async () => {
+    const url = "https://68fe13a67c700772bb12b92b.mockapi.io/api/rooms";
+    const req = await fetch(url);
+    const json = await req.json();
+    setData(json);
+  };
+
   useEffect(() => {
-    async function fetchApi() {
-      const url = "https://68fe13a67c700772bb12b92b.mockapi.io/api/rooms";
-      const req = await fetch(url);
-      const json = await req.json();
-      setData(json);
-    }
-    fetchApi();
+    const loadFetch = async () => {
+      fetchApi();
+    };
+    loadFetch();
   }, []);
 
   async function fetchApiByType(type) {
@@ -36,6 +40,12 @@ export default function Reservations() {
       let lowestPrice = [...data];
       lowestPrice = lowestPrice.sort((a, b) => a.price - b.price);
       setData(lowestPrice);
+    } else if (typeRoom === "allRooms") {
+      await fetchApi();
+    } else if (typeRoom === "biggestPrice") {
+      let biggestPrice = [...data];
+      biggestPrice = biggestPrice.sort((a, b) => b.price - a.price);
+      setData(biggestPrice);
     }
   }
 
@@ -71,13 +81,25 @@ export default function Reservations() {
         <div className="p-3 border rounded-lg border-blue-950">
           <div className="flex items-center justify-between mb-2">
             <span>Avaliable Rooms: </span>
-            <input className="placeholder-gray-600 border-2 border-blue-500 p-1.5 rounded-md w-90" type="text" name="SearchRoom" id="SearchRoom" placeholder="Search room" />
+            <input
+              className="placeholder-gray-600 border-2 border-blue-500 p-1.5 rounded-md w-90"
+              type="text"
+              name="SearchRoom"
+              id="SearchRoom"
+              placeholder="Search room"
+            />
           </div>
 
           <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
             {data.map((element, index) => (
               <div key={index}>
-                <Card roomType={element.roomType} status={element.status} thumb={element.thumb} roomNumber={element.roomNumber} price={element.price} />
+                <Card
+                  roomType={element.roomType}
+                  status={element.status}
+                  thumb={element.thumb}
+                  roomNumber={element.roomNumber}
+                  price={element.price}
+                />
               </div>
             ))}
           </div>
